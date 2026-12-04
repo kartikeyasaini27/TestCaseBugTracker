@@ -1,0 +1,83 @@
+﻿@model IEnumerable<TestCaseBugTracker.Models.TestCase>
+
+@{
+    ViewData["Title"] = "Test Cases";
+    string currentSearch = ViewBag.SearchString as string ?? "";
+    string currentStatus = ViewBag.StatusFilter as string ?? "All";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Test Cases</h2>
+        <a asp-action="Create" class="btn btn-primary">+ Create Test Case</a>
+    </div>
+
+    <form asp-action="Index" method="get" class="row g-2 mb-3">
+        <div class="col-md-6">
+            <input type="text"
+                   name="searchString"
+                   value="@currentSearch"
+                   class="form-control"
+                   placeholder="Search by Title, Description, or Expected Result..." />
+        </div>
+
+        <div class="col-md-3">
+            <select name="statusFilter" class="form-select">
+                <option value="All" selected="@(currentStatus == "All")">All Statuses</option>
+                <option value="Pending" selected="@(currentStatus == "Pending")">Pending</option>
+                <option value="Passed" selected="@(currentStatus == "Passed")">Passed</option>
+                <option value="Failed" selected="@(currentStatus == "Failed")">Failed</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-dark w-100">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Expected Result</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    var badgeClass = item.Status switch
+                    {
+                        "Passed" => "bg-success",
+                        "Failed" => "bg-danger",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.Title</td>
+                        <td>@item.Description</td>
+                        <td>@item.ExpectedResult</td>
+                        <td><span class="badge @badgeClass">@item.Status</span></td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center">No matching test cases found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
